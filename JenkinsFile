@@ -6,38 +6,44 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
+                echo 'Building Docker Image'
+
                 sh 'docker build --pull -t justdeploy:latest .'
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                echo 'Pushing Image to Docker Hub'
 
-stage('Push to Docker Hub') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'DockerHubCreds',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-            )
-        ]) {
-            sh '''
-                echo "$DOCKER_PASS" | docker login \
-                    -u "$DOCKER_USER" --password-stdin
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'DockerHubCreds',
+                        usernameVariable: 'khotvaibhav',
+                        passwordVariable: 'Vaibhav@27'
+                    )
+                ]) {
+                    sh '''
+                        set +x
 
-                docker tag justdeploy:latest \
-                    "$DOCKER_USER/justdeploy:latest"
+                        echo "$DOCKER_PASS" | docker login \
+                            -u "$DOCKER_USER" --password-stdin
 
-                docker push "$DOCKER_USER/justdeploy:latest"
+                        docker tag justdeploy:latest \
+                            "$DOCKER_USER/justdeploy:latest"
 
-                docker logout
-            '''
+                        docker push "$DOCKER_USER/justdeploy:latest"
+
+                        docker logout
+                    '''
+                }
+            }
         }
-    }
-}
-
 
         stage('Deploy Application') {
             steps {
+                echo 'Deploying Application'
+
                 sh '''
                     docker rm -f justdeploy || true
 
@@ -54,6 +60,7 @@ stage('Push to Docker Hub') {
         success {
             echo 'Application deployed successfully!'
         }
+
         failure {
             echo 'Pipeline failed!'
         }
