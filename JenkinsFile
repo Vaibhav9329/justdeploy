@@ -4,16 +4,9 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                echo 'Fetching source code from GitHub'
-                checkout scm
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t justdeploy:latest .'
+                sh 'docker build --pull -t justdeploy:latest .'
             }
         }
 
@@ -21,6 +14,7 @@ pipeline {
             steps {
                 sh '''
                     docker rm -f justdeploy || true
+
                     docker run -d \
                         --name justdeploy \
                         -p 8081:80 \
@@ -35,7 +29,7 @@ pipeline {
             echo 'Application deployed successfully!'
         }
         failure {
-            echo 'Pipeline failed. Check Jenkins logs.'
+            echo 'Pipeline failed!'
         }
     }
 }
